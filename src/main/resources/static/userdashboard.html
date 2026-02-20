@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Kodbank</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Kodbank</h1>
+            <p id="welcome-msg" class="subtitle">Loading your dashboard...</p>
+
+            <div style="margin-bottom: 24px;">
+                <div
+                    style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                    <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 8px;">Account Status</div>
+                    <div style="font-weight: 600; color: var(--success);">● Active</div>
+                </div>
+            </div>
+
+            <button onclick="window.location.href='/balance.html'">Check Balance</button>
+            <button onclick="logout()"
+                style="background: transparent; border: 1px solid rgba(255,255,255,0.1); margin-top: 15px;">Sign
+                Out</button>
+        </div>
+    </div>
+
+    <script>
+        async function fetchDashboard() {
+            try {
+                const response = await fetch('/api/user/dashboard');
+                if (response.status === 403 || response.status === 401) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                const data = await response.json();
+                document.getElementById('welcome-msg').textContent = `Welcome back, ${data.username}!`;
+            } catch (err) {
+                window.location.href = '/login.html';
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/login.html';
+        }
+
+        fetchDashboard();
+    </script>
+</body>
+
+</html>

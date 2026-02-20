@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Balance | Kodbank</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body style="background: radial-gradient(circle at center, #1e293b, #020617);">
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        <div class="card balance-card">
+            <h1>Your Balance</h1>
+            <p class="subtitle" style="margin-bottom: 20px;">Current available funds</p>
+
+            <span id="balance-value" class="balance-amount">₹0.00</span>
+
+            <div
+                style="background: rgba(99, 102, 241, 0.1); padding: 15px; border-radius: 12px; margin-bottom: 24px; border: 1px dashed rgba(99, 102, 241, 0.3);">
+                <span id="timestamp" style="font-size: 0.8rem; color: var(--text-muted);">As of Today</span>
+            </div>
+
+            <button onclick="window.location.href='/userdashboard.html'"
+                style="background: transparent; border: 1px solid rgba(255,255,255,0.1);">Back to Dashboard</button>
+        </div>
+    </div>
+
+    <script src="/js/confetti.js"></script>
+    <script>
+        async function fetchBalance() {
+            try {
+                const response = await fetch('/api/user/balance');
+                if (response.status === 403 || response.status === 401) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                const data = await response.json();
+
+                // Animate balance counting up
+                const balanceEl = document.getElementById('balance-value');
+                animateValue(balanceEl, 0, data.balance, 1500);
+
+                document.getElementById('timestamp').textContent = `As of ${new Date().toLocaleString()}`;
+
+                // Trigger confetti
+                startConfetti();
+            } catch (err) {
+                window.location.href = '/login.html';
+            }
+        }
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                obj.innerHTML = `₹${value.toLocaleString()}`;
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        fetchBalance();
+    </script>
+</body>
+
+</html>

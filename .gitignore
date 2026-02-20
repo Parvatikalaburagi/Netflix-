@@ -1,0 +1,23 @@
+# Build artifacts
+target/
+*.class
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+apache-maven-3.9.6/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.iml
+*.iws
+
+# Sensitive data
+application.properties
+
+# OS files
+.DS_Store
+Thumbs.db
